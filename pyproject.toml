@@ -1,0 +1,35 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "care_fullbleed_pdf"
+version = "0.1.0"
+description = "Renders ohcnetwork/care report PDFs with the fullbleed engine instead of WeasyPrint."
+readme = "README.md"
+authors = [{ name = "egovhealthcare", email = "support@egov.org.in" }]
+license = { text = "MIT" }
+requires-python = ">=3.10"
+# django, weasyprint and care itself are provided by the care environment. The parsers
+# and Pillow are imported directly but already installed there as WeasyPrint deps.
+dependencies = ["fullbleed>=2.5.52,<3", "pillow", "tinycss2>=1.4", "tinyhtml5>=2"]
+
+[project.optional-dependencies]
+dev = ["ruff", "weasyprint==70.0"]
+
+[project.urls]
+homepage = "https://github.com/egovhealthcare/care_fullbleed_pdf"
+bugs = "https://github.com/egovhealthcare/care_fullbleed_pdf/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/care_fullbleed_pdf"]
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "B", "UP"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["care_fullbleed_pdf"]
+known-third-party = ["care"]
