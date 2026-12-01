@@ -14,13 +14,19 @@ generation, template preview and template validation all use it from then on.
 - **Sanitizing:** every document goes through care's `sanitize_report_html` before rendering.
   Only allow-listed tags, attributes and CSS survive. Local file paths, `file:` URLs, scripts and
   SVG are removed.
+- **Images:** `<img>` URLs are fetched with care's `ReportURLFetcher`, the same fetcher, origin
+  allow-list and size limit WeasyPrint uses. Each image is then embedded in the document.
+  Formats fullbleed can't decode are converted: to JPEG when opaque, to PNG when transparent.
+  Fetched images are kept in care's cache (Redis) for an hour. Images that fail to load are
+  left out.
 - **Errors:** a failed render raises `Failed to generate PDF: ...`. There is no fallback to
   WeasyPrint.
 
 ## Template requirements
 
-- **Images:** embed them as PNG or JPEG `data:` URIs. fullbleed does not fetch remote resources,
-  and it skips other image formats.
+- **Images:** use an `https://` URL from an origin in `REPORT_ALLOWED_RESOURCE_ORIGINS`, or a
+  `data:` URI. Images set through CSS `url()` are not fetched or converted, so they must be PNG
+  or JPEG `data:` URIs.
 - **Repeated headers:** `position: fixed` elements are not rendered. Put the header in the
   `<thead>` of a table that wraps the report, and it repeats on every page:
 
